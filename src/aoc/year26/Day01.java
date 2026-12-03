@@ -16,7 +16,7 @@ public class Day01 extends PuzzleApp {
             throw new IllegalArgumentException("Usage: Day01 [input-file]");
         }
 
-        System.out.println("Day 1");
+        System.out.println("Day 1: Dusty Shed");
         PuzzleApp app = args.length == 1 ? new Day01(args[0]) : new Day01();
         app.run();
     }
