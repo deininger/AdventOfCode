@@ -53,6 +53,32 @@ public class Node<T> implements Comparable<Object> {
         return nodes.stream().allMatch(this::isConnectedTo);
     }
 
+    /*
+     * How many steps it takes to reach the node farthest from this one, counting each connection as one step
+     * (weights are ignored). Searches breadth-first, and gives up and returns limit + 1 once it gets further
+     * than limit, for callers that only care about nodes within some distance.
+     */
+    public int farthestDistance(int limit) {
+        Map<Node<T>, Integer> distance = new HashMap<>();
+        distance.put(this, 0);
+        Deque<Node<T>> queue = new ArrayDeque<>();
+        queue.add(this);
+        int farthest = 0;
+        while (!queue.isEmpty()) {
+            Node<T> node = queue.remove();
+            farthest = distance.get(node);
+            if (farthest > limit) return limit + 1;
+            for (Node<T> next : node.neighbors.keySet()) {
+                if (distance.putIfAbsent(next, farthest + 1) == null) queue.add(next);
+            }
+        }
+        return farthest;
+    }
+
+    public int farthestDistance() {
+        return farthestDistance(Integer.MAX_VALUE - 1);
+    }
+
     public Collection<Node<T>> maximalClique() {
         Collection<Node<T>> potentialCliques = new HashSet<>(Set.of(this));
         Collection<Node<T>> candidates = new HashSet<>(neighbors.keySet());

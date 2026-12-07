@@ -49,6 +49,34 @@ public class Grid<T> {
 		return new Grid<T>(size, size, subelements);
 	}
 	
+	/*
+	 * A copy of this grid turned 90 degrees clockwise: the left column becomes the top row. The elements
+	 * themselves are shared with this grid, not copied.
+	 */
+	public Grid<T> rotate() {
+		Element<T>[][] rotated = new Element[width][height];
+		for (int row = 0; row < width; row++) {
+			for (int col = 0; col < height; col++) {
+				rotated[row][col] = elements[height - 1 - col][row];
+			}
+		}
+		return new Grid<>(width, height, rotated);
+	}
+
+	/*
+	 * A copy of this grid mirrored left to right: each row is reversed. The elements themselves are shared
+	 * with this grid, not copied.
+	 */
+	public Grid<T> flip() {
+		Element<T>[][] flipped = new Element[height][width];
+		for (int row = 0; row < height; row++) {
+			for (int col = 0; col < width; col++) {
+				flipped[row][col] = elements[row][width - 1 - col];
+			}
+		}
+		return new Grid<>(height, width, flipped);
+	}
+
 	public String toString() {
 		StringBuilder sb = new StringBuilder();
 		for (int i = 0; i < height; i++) {
