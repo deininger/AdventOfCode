@@ -92,6 +92,10 @@ public class Loc {
 
 	public Loc sum(Loc l) { return new Loc(this.x() + l.x(), this.y() + l.y()); }
 
+	public Loc midpoint(Loc l) {
+		return new Loc((this.x() + l.x()) / 2, (this.y() + l.y()) / 2);
+	}
+
 	public Stream<Loc> adjacent() {
 		return Stream.of(new Loc(x, y + 1), new Loc(x + 1, y), new Loc(x - 1, y), new Loc(x, y - 1));
 	}
