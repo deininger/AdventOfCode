@@ -225,18 +225,38 @@ public class Day07 extends PuzzleApp {
     //   3. Otherwise pivot it on its first name, remove that name from all the existing pivoted equations, and
     //      add it to them.
     // At the end, a pivoted equation that has nothing but its pivot left reads "name = (x, y)": that name is solved.
+    static final int SHOW_IN_FULL = 3;  // how many equations eliminateAll() prints step by step
+
     static Map<String, Loc> eliminateAll(List<Equation> equations) {
         Map<String, Equation> pivoted = new LinkedHashMap<>();
+        int count = 0;
+        int redundant = 0;
+        System.out.println("Eliminating " + equations.size() + " equations");
         for (Equation equation : equations) {
+            count++;
+            boolean show = count <= SHOW_IN_FULL;
+            if (show) System.out.println("  Equation " + count + ": " + equation);
+
             for (Map.Entry<String, Equation> existing : pivoted.entrySet()) {
                 equation = equation.eliminate(existing.getKey(), existing.getValue());
             }
-            if (equation.coefficients().isEmpty()) continue;
+            if (show) System.out.println("    with earlier pivots removed: " + equation);
+            if (equation.coefficients().isEmpty()) {
+                redundant++;
+                if (show) System.out.println("    nothing left, so it only repeated earlier equations");
+            } else {
+                String pivot = equation.coefficients().keySet().iterator().next();
+                Equation newPivot = equation.pivotOn(pivot);
+                if (show) System.out.println("    pivot on " + pivot + ": " + newPivot);
+                pivoted.replaceAll((name, other) -> other.eliminate(pivot, newPivot));
+                pivoted.put(pivot, newPivot);
+            }
 
-            String pivot = equation.coefficients().keySet().iterator().next();
-            Equation newPivot = equation.pivotOn(pivot);
-            pivoted.replaceAll((name, other) -> other.eliminate(pivot, newPivot));
-            pivoted.put(pivot, newPivot);
+            if (count % 100 == 0 || count == equations.size()) {
+                long solvedSoFar = pivoted.values().stream().filter(e -> e.coefficients().size() == 1).count();
+                System.out.println("  After " + count + " equations: " + pivoted.size() + " pivots, " + redundant
+                        + " redundant, " + solvedSoFar + " names solved");
+            }
         }
 
         Map<String, Loc> found = new TreeMap<>();
