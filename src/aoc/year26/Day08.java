@@ -44,14 +44,13 @@ public class Day08 extends PuzzleApp {
         }
     }
 
-    // One growth step: the step letters starting from the step-th letter, reversed and added to the end.
-    // Letters are counted from 1 in the puzzle, but positions from 0 in Java, hence the -1.
+    // The step letters starting from the step-th letter, reversed and added to the end.
     static void grow(StringBuilder text, int step) {
         String piece = text.substring(step - 1, step - 1 + step);
         text.append(new StringBuilder(piece).reverse());
     }
 
-    // Grows the seed one step at a time until it reaches the given length.
+    // Grows the seed one step at a time until it reaches the given length, or more.
     static String growTo(String seed, int minLength) {
         StringBuilder text = new StringBuilder(seed);
         for (int step = 1; text.length() < minLength; step++) {
@@ -69,22 +68,25 @@ public class Day08 extends PuzzleApp {
             long step = stepThatAdded(seedLength, index);
             long pieceStart = seedLength + (step - 1) * step / 2; // length before this step
             long j = index - pieceStart;
-            index = 2 * step - 2 - j;
+            index = 2 * step - 2 - j; // tracking the piece back to the letter it copied from the previous step.
+            // We will stay in the loop until we've stepped back to the seed, which is guaranteed to happen because each step adds letters that are copies of earlier letters.
         }
         return seed.charAt((int) index);
     }
 
     // The step whose added piece contains this index: the smallest k with seedLength + k(k+1)/2 > index.
+    // The amount of letters added at step k is k, and the total length after step k is:
+    // seedLength + 1 + 2 + ... + k = seedLength + k(k+1)/2.
     static long stepThatAdded(int seedLength, long index) {
-        long k = (long) Math.sqrt(2.0 * (index - seedLength)); // close; double isn't exact, so adjust
-        while (k > 0 && seedLength + (k - 1) * k / 2 > index) k--;
-        while (seedLength + k * (k + 1) / 2 <= index) k++;
+        long k = 0; // We could make an educated guess based on the quadratic formula, but this is fast enough.
+        while (seedLength + k * (k + 1) / 2 <= index) k++; // increase until the piece is big enough
         return k;
     }
 
+    // The Part 2 approach: don't build the string, figure out the letters algorithmically.
     static String passwordAt(String seed, long start, int length) {
         StringBuilder password = new StringBuilder();
-        for (long i = start - 1; i < start - 1 + length; i++) { // the puzzle counts letters from 1
+        for (long i = start - 1; i < start - 1 + length; i++) {
             password.append(letterAt(seed, i));
         }
         return password.toString();
