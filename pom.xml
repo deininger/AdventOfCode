@@ -8,7 +8,7 @@
 		<dependency>
 			<groupId>com.google.guava</groupId>
 			<artifactId>guava</artifactId>
-			<version>33.5.0-jre</version>
+			<version>33.8.0-jre</version>
 		</dependency>
 
 		<dependency>
@@ -39,7 +39,7 @@
 				<artifactId>maven-compiler-plugin</artifactId>
 				<version>3.14.1</version>
 				<configuration>
-					<release>24</release>
+					<release>25</release>
 				</configuration>
 			</plugin>
 		</plugins>
