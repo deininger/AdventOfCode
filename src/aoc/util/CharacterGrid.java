@@ -114,6 +114,37 @@ public class CharacterGrid {
         return newGrid;
     }
 
+    // Breadth-first search through the cells holding the open character, moving up, down, left and right. Returns
+    // the number of steps from the nearest start to every cell, indexed [row][column], or -1 where no start can
+    // reach. Starts that aren't open are ignored.
+    public int[][] stepsFrom(Collection<Loc> starts, char open) {
+        int[][] steps = new int[height()][width()];
+        for (int[] row : steps) Arrays.fill(row, -1);
+        ArrayDeque<Loc> queue = new ArrayDeque<>();
+        for (Loc start : starts) {
+            if (contains(start) && at(start) == open && steps[start.y()][start.x()] < 0) {
+                steps[start.y()][start.x()] = 0;
+                queue.add(start);
+            }
+        }
+        int[][] moves = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
+        while (!queue.isEmpty()) {
+            Loc cell = queue.poll();
+            for (int[] move : moves) {
+                int r = cell.y() + move[0], c = cell.x() + move[1];
+                if (contains(r, c) && at(r, c) == open && steps[r][c] < 0) {
+                    steps[r][c] = steps[cell.y()][cell.x()] + 1;
+                    queue.add(new Loc(c, r));
+                }
+            }
+        }
+        return steps;
+    }
+
+    public int[][] stepsFrom(Loc start, char open) {
+        return stepsFrom(List.of(start), open);
+    }
+
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
